@@ -23,6 +23,7 @@ type SearchableMultiSelectProps = {
 
 export function Sidebar() {
     const [isExpanded, setExpanded] = useState(false);
+    const [showOnlyEliteMonsters, setShowOnlyEliteMonsters] = useState(false);
     const [params, setParams] = useSearchParams();
 
     const selected = useMemo<Record<MultiSelectProp, Set<string>>>(() => ({
@@ -83,12 +84,21 @@ export function Sidebar() {
                     />
                 </Drawer.Header>
                 <Drawer.Body>
+                    <label className="mb-3 flex items-center gap-2 text-sm cursor-pointer">
+                        <Checkbox
+                            checked={showOnlyEliteMonsters}
+                            onCheckedChange={(checked) => setShowOnlyEliteMonsters(checked === true)}
+                        />
+                        Show only elite monsters
+                    </label>
                     <SearchableMultiSelect
                         label="monsters"
-                        options={MONSTERS_DATA.map((mob) => ({
-                            label: `${mob.name} (lv. ${mob.level})`,
-                            value: String(mob.id),
-                        }))}
+                        options={MONSTERS_DATA
+                            .filter((mob) => !showOnlyEliteMonsters || mob.isElite)
+                            .map((mob) => ({
+                                label: `${mob.name} (lv. ${mob.level})`,
+                                value: String(mob.id),
+                            }))}
                         selected={selected.monsters}
                         onToggle={(value) => toggleOption('monsters', value)}
                         onClear={() => clearOptions('monsters')}

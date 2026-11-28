@@ -1735,9 +1735,9 @@ export const npcRespawnData = {
     "territory_name": "rion_t19_15_007",
     "territory_shape": "[[-19812;-91920;-3480;-2480];[-18848;-90880;-3480;-2480];[-19752;-89768;-3480;-2480];[-22456;-87808;-3480;-2480];[-24448;-87856;-3480;-2480]]"
   },
-  "giant_wasteland_basil": {
+  "giant_wasteland_basilisk": {
     "npc_id": 315,
-    "npc_name": "giant_wasteland_basil",
+    "npc_name": "giant_wasteland_basilisk",
     "respawn": "3hour",
     "respawn_rand": "1hour",
     "territory_name": "event_t18_23_001",
@@ -2183,9 +2183,9 @@ export const npcRespawnData = {
     "territory_name": "orc_dungeon100",
     "territory_shape": "[[23061;-110930;-3372;-3072];[23525;-110930;-3372;-3072];[24114;-110466;-3372;-3072];[24320;-110101;-3372;-3072];[24380;-108617;-3372;-3072];[24258;-108231;-3372;-3072];[23040;-108231;-3372;-3072];[22877;-108678;-3372;-3072]]"
   },
-  "varikan_brigand_ldr": {
+  "varikan_brigand_leader": {
     "npc_id": 376,
-    "npc_name": "varikan_brigand_ldr",
+    "npc_name": "varikan_brigand_leader",
     "respawn": "2hour",
     "respawn_rand": "1hour",
     "territory_name": "event_t19_18_001",
@@ -2231,9 +2231,9 @@ export const npcRespawnData = {
     "territory_name": "oren_t18_19_dg_008",
     "territory_shape": "[[-49032;54436;-4936;-4736];[-47944;54436;-4936;-4736];[-47944;56820;-4936;-4736];[-49032;56820;-4936;-4736]]"
   },
-  "discard_guardian": {
+  "discarded_guardian": {
     "npc_id": 384,
-    "npc_name": "discard_guardian",
+    "npc_name": "discarded_guardian",
     "respawn": "2hour",
     "respawn_rand": "1hour",
     "territory_name": "event_21_25_001",
@@ -4343,9 +4343,9 @@ export const npcRespawnData = {
     "territory_name": "event_t21_22_tempest_03",
     "territory_shape": "[[51904;149097;-2591;-1991];[53811;148836;-2591;-1991];[55467;149959;-2591;-1991];[54990;152072;-2591;-1991];[53157;152254;-2591;-1991];[51448;151082;-2591;-1991]]"
   },
-  "redeye_leader_trakia": {
+  "red_eye_leader_trakia": {
     "npc_id": 691,
-    "npc_name": "redeye_leader_trakia",
+    "npc_name": "red_eye_leader_trakia",
     "respawn": "3hour",
     "respawn_rand": "1hour",
     "territory_name": "event_t21_21_trakia_01",
@@ -4367,9 +4367,9 @@ export const npcRespawnData = {
     "territory_name": "event_t20_21_zyrnna",
     "territory_shape": "[[24473;102628;-3799;-3199];[27779;105791;-3799;-3199];[30731;114006;-3799;-3199];[4760;114147;-3799;-3199];[6400;107925;-3799;-3199];[12189;102525;-3799;-3199];[17719;100969;-3799;-3199]]"
   },
-  "titanscreation_premo_prime": {
+  "titan_s_creation_premo_prime": {
     "npc_id": 697,
-    "npc_name": "titanscreation_premo_prime",
+    "npc_name": "titan_s_creation_premo_prime",
     "respawn": "3hour",
     "respawn_rand": "1hour",
     "territory_name": "event_t20_21_premo",
@@ -4391,9 +4391,9 @@ export const npcRespawnData = {
     "territory_name": "event_t20_23_bereth_02",
     "territory_shape": "[[13079;180787;-3842;-2642];[19928;176686;-3842;-2642];[32334;179420;-3842;-2642];[32295;187265;-3842;-2642];[26062;192026;-3842;-2642];[11218;188157;-3842;-2642]]"
   },
-  "adherent_of_antaras_skyla": {
+  "adherent_of_antharas_skyla": {
     "npc_id": 703,
-    "npc_name": "adherent_of_antaras_skyla",
+    "npc_name": "adherent_of_antharas_skyla",
     "respawn": "2hour",
     "respawn_rand": "1hour",
     "territory_name": "23_22_event_031216_01",
@@ -4431,9 +4431,9 @@ export const npcRespawnData = {
     "territory_name": "event_22_21_031215_03",
     "territory_shape": "[[76180;123724;-2884;-2584];[77792;122616;-2884;-2584];[79292;124920;-2884;-2584];[77212;125488;-2884;-2584]]"
   },
-  "envoyofantaras_nakondas": {
+  "envoy_of_antharas_nakondas": {
     "npc_id": 713,
-    "npc_name": "envoyofantaras_nakondas",
+    "npc_name": "envoy_of_antharas_nakondas",
     "respawn": "2hour",
     "respawn_rand": "1hour",
     "territory_name": "event_22_21_031215_01",
@@ -4479,9 +4479,9 @@ export const npcRespawnData = {
     "territory_name": "event_dwarf_2311",
     "territory_shape": "[[126840;-200256;-3880;-2880];[129676;-201000;-3880;-2880];[127576;-209340;-3880;-2880];[124512;-208436;-3880;-2880]]"
   },
-  "rampage_golem_ldr_talos": {
+  "rampage_golem_leader_talos": {
     "npc_id": 740,
-    "npc_name": "rampage_golem_ldr_talos",
+    "npc_name": "rampage_golem_leader_talos",
     "respawn": "4hour",
     "respawn_rand": "1hour",
     "territory_name": "event_dwarf_2511",

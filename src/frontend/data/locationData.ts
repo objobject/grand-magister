@@ -31,6 +31,7 @@ function constructLocationData(): Location[] {
                 const territoryPoints = parseTerritoryPolygon(location['territory_points_json']);
                 const totalArea = calculatePolygonArea(territoryPoints);
                 const mob = MONSTERS_DATA_DICTIONARY[location['monster_id']];
+                // TODO: move to monstersData.ts
                 const spawnTime: [number, number] | null = (function() {
                     const key = mob.nameSearchKey.replaceAll(' ', '_');
                     const altKey = `${mob.titleSearchKey} ${key}`.replaceAll(' ', '_');
