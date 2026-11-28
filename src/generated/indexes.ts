@@ -53434,8 +53434,8 @@ export const monstersById = {
   },
   "35370": {
     "monster_id": 35370,
-    "name": "Partisan Court Guard",
-    "name_search_key": "partisan court guard",
+    "name": "Partisan Court Guard (Sword)",
+    "name_search_key": "partisan court guard sword",
     "title": null,
     "title_search_key": null,
     "race": "humanoid",
@@ -53471,8 +53471,8 @@ export const monstersById = {
   },
   "35371": {
     "monster_id": 35371,
-    "name": "Partisan Court Guard",
-    "name_search_key": "partisan court guard",
+    "name": "Partisan Court Guard (Bow)",
+    "name_search_key": "partisan court guard bow",
     "title": null,
     "title_search_key": null,
     "race": "humanoid",

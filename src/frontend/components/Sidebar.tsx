@@ -68,11 +68,13 @@ export function Sidebar() {
 
     return (
         <Drawer modal={false} open={isExpanded}>
-            <Drawer.Trigger asChild  className="absolute top-0 right-0">
+            <Drawer.Trigger asChild >
                 <IconButton
+                    className="absolute top-4 right-4 z-1000"
                     onClick={() => setExpanded(!isExpanded)}
                     icon={<ArrowLeftFromLine />}
                     color="primary"
+                    variant="solid"
                     aria-label="Like"
                 />
             </Drawer.Trigger>

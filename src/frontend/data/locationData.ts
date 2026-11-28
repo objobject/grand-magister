@@ -1,8 +1,10 @@
 import {locationsByMonsterId, monstersById} from "../../generated/indexes";
+import { npcRespawnData } from '../../generated/respawn';
 import { type MonsterDatum } from './monstersData';
 
 type MonsterWithSpawnData = MonsterDatum & {
     spawnCount: number;
+    spawnTime: [number, number]
 }
 
 type Location = {
@@ -22,12 +24,29 @@ type Location = {
  * one territory listing all monsters and their spawn count there.
  */
 function constructLocationData(): Location[] {
+
     return Object.values(
         Object.values(locationsByMonsterId).flat()
             .map(location => {
                 const territoryPoints = parseTerritoryPolygon(location['territory_points_json']);
                 const totalArea = calculatePolygonArea(territoryPoints);
                 const mob = monstersById[location['monster_id']];
+                const spawnTime: [number, number] | null = (function() {
+                    const key = mob['name_search_key'].replaceAll(' ', '_');
+                    const altKey = `${mob['title_search_key']} ${key}`.replaceAll(' ', '_');
+                    const npc = (npcRespawnData[key] || npcRespawnData[altKey]);
+
+                    if (!npc || npc['respawn'] === 'no') {
+                        return null;
+                    }
+
+                    const spawnTime = npc['respawn'];
+                    const spawnValue = parseInt(spawnTime) * (spawnTime.includes("hour") ? 3600 : spawnTime.includes('min') ? 60 : 1);
+                    const randomness = npc['respawn_rand'] ?? "0sec";
+                    const randomnessValue = parseInt(randomness) * (randomness.includes("hour") ? 3600 : randomness.includes('min') ? 60 : 1);
+
+                    return [spawnValue - randomnessValue, spawnValue + randomnessValue];
+                })();
 
                 return {
                     territoryPoints,
@@ -38,7 +57,8 @@ function constructLocationData(): Location[] {
                         level: mob['level'],
                         xp: mob['xp_reward'],
                         hp: mob['hp'],
-                        spawnCount: location['count']
+                        spawnCount: location['count'],
+                        spawnTime,
                     }
                 }
             })

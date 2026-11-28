@@ -283,7 +283,7 @@ const TerritoryPolygon = React.memo(function TerritoryPolygon({ loc, isSelected,
                     <ul>
                         {loc.monsters.map((mon, idx) => (
                             <li key={`${mon.name}-${idx}`}>
-                                {mon.name} Lv. {mon.level} ({mon.spawnCount})
+                                {mon.name} Lv. {mon.level} ({mon.spawnCount}) ({!mon.spawnTime ? 'null' : formatSeconds(mon.spawnTime[0])})
                             </li>
                         ))}
                     </ul>
@@ -352,4 +352,11 @@ function MapSelectionController({ locations, selectedTerritories, setSelectedTer
     }, [selectedTerritories]);
 
     return null;
+}
+
+function formatSeconds(totalSeconds, locale = 'en-US') {
+    const duration = Temporal.Duration.from({ seconds: totalSeconds })
+        .round({ largestUnit: 'hour' });
+
+    return new Intl.DurationFormat(locale, { style: 'long' }).format(duration);
 }
