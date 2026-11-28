@@ -399,9 +399,9 @@ export const npcRespawnData = {
     "territory_name": "gludio_t18_21_030",
     "territory_shape": "[[-44233;115748;-3688;-3488];[-43621;115684;-3688;-3488];[-43105;116096;-3688;-3488];[-42421;116824;-3688;-3488];[-41933;118060;-3688;-3488];[-41981;118828;-3688;-3488];[-42217;119508;-3688;-3488];[-43213;119712;-3688;-3488];[-43901;119328;-3688;-3488];[-44589;118604;-3688;-3488];[-44937;117636;-3688;-3488];[-44857;116620;-3688;-3488]]"
   },
-  "seer": {
+  "wandering_eye": {
     "npc_id": 55,
-    "npc_name": "seer",
+    "npc_name": "wandering_eye",
     "respawn": "35sec",
     "respawn_rand": null,
     "territory_name": "gludio_t19_23_0013",
@@ -423,9 +423,9 @@ export const npcRespawnData = {
     "territory_name": "gludio_t18_22_040",
     "territory_shape": "[[-48396;140396;-2788;-2388];[-47616;141068;-2788;-2388];[-48480;142132;-2788;-2388];[-49060;141636;-2788;-2388];[-48884;140416;-2788;-2388]]"
   },
-  "patoller": {
+  "hungry_eye": {
     "npc_id": 59,
-    "npc_name": "patoller",
+    "npc_name": "hungry_eye",
     "respawn": "35sec",
     "respawn_rand": null,
     "territory_name": "gludio_t19_23_0017",

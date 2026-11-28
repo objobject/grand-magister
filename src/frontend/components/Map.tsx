@@ -46,7 +46,6 @@ const tiles = Object.entries(tileUrls).map(([key, url]) => {
     return {
         key,
         url,
-        // Zaneguj Y (-maxY oraz -minY), aby północ była na górze, a południe na dole!
         bounds: [[maxY, minX], [minY, maxX]]
     };
 });
@@ -165,8 +164,10 @@ export const Map = () => {
 
     const renderedMarkers = useMemo(() => {
         return locationData.filter(loc => {
-            const withinLevelRange = loc.monster.level >= 17 && loc.monster.level <= 24
-            return withinLevelRange;
+            if (selectedMonsters.size === 0) {
+                return true;
+            }
+            return selectedMonsters.has(loc.monster['monster_id']);
         }).map(loc => {
             return loc.spawnLocations.map(spawn => (
                 <Circle center={[spawn.y, spawn.x]} radius={20} pathOptions={{ color: 'yellow' }}>
@@ -329,7 +330,7 @@ const TerritoryPolygon = React.memo(function TerritoryPolygon({ loc, isSelected,
                     <ul>
                         {loc.monsters.map((mon, idx) => (
                             <li key={`${mon.name}-${idx}`}>
-                                {mon.name} Lv. {mon.level} ({mon.spawnCount}) ({!mon.spawnTime ? 'null' : formatSeconds(mon.spawnTime[0])})
+                                {mon.name} Lv. {mon.level} ({mon.spawnCount}){mon.spawnTime ? (mon.spawnTime[0] === mon.spawnTime[1] ? ` (${formatSeconds(mon.spawnTime[0])})` : ` (${formatSeconds(mon.spawnTime[0])} - ${formatSeconds(mon.spawnTime[1])})`) : null}
                             </li>
                         ))}
                     </ul>

@@ -69,7 +69,6 @@ export function Sidebar() {
                     onClick={() => setExpanded(!isExpanded)}
                     icon={<ArrowLeftFromLine />}
                     color="primary"
-                    variant="outline"
                     aria-label="Open filters"
                 />
             </Drawer.Trigger>
