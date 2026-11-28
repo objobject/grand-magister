@@ -1,101 +1,97 @@
-import { useState, useCallback, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom'
-import { Drawer, Popover } from "@ninna-ui/overlays";
-import { Button , Code, IconButton, Badge  } from "@ninna-ui/primitives";
-import { CheckboxGroup, CheckboxGroupItem, Input, Checkbox} from "@ninna-ui/forms";
-import { ArrowLeftFromLine, ArrowRightFromLine,
-    ChevronDown,  Check,
-    ChevronUp} from "lucide-react";
-import { MONSTERS_DATA } from '../data/monstersData'
+import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Drawer, Popover } from '@ninna-ui/overlays';
+import { Button, IconButton, Badge } from '@ninna-ui/primitives';
+import { Input, Checkbox } from '@ninna-ui/forms';
+import { ArrowLeftFromLine, ArrowRightFromLine } from 'lucide-react';
+import { MONSTERS_DATA } from '../data/monstersData';
 
 type MultiSelectProp = 'monsters';
 
-const monstersById = MONSTERS_DATA.reduce((dict, mob) => {
-    dict[mob.id] = mob;
-    return dict;
-}, {});
+type MultiSelectOption = {
+    label: string;
+    value: string;
+};
+
+type SearchableMultiSelectProps = {
+    label: string;
+    onToggle: (value: string) => void;
+    onClear: () => void;
+    options: MultiSelectOption[];
+    selected: ReadonlySet<string>;
+};
 
 export function Sidebar() {
-    const [isExpanded, setExpanded] = useState<boolean>(false);
-    const [selected, setSelected] = useState<Record<MultiSelectProp, Set<string>>>({
-        monsters: new Set()
-    });
+    const [isExpanded, setExpanded] = useState(false);
     const [params, setParams] = useSearchParams();
 
-    const toggleOption = useCallback((prop: MultiSelectProp, value: string) => {
-        setSelected((prev) => {
-            const next = new Set(prev[prop]);
-            if (next.has(value)) next.delete(value);
-            else next.add(value);
-            return { ...prev, [prop]: next };
-        });
-    }, []);
+    const selected = useMemo<Record<MultiSelectProp, Set<string>>>(() => ({
+        monsters: new Set(params.get('monsters')?.split(',').filter(Boolean) ?? []),
+    }), [params]);
 
+    const updateSelectedOptions = useCallback((prop: MultiSelectProp, update: (values: Set<string>) => void) => {
+        setParams((previousParams) => {
+            const nextParams = new URLSearchParams(previousParams);
+            const values = new Set(nextParams.get(prop)?.split(',').filter(Boolean) ?? []);
 
-    useEffect(() => {
-        setSelected(selected => {
-            const newSelected = {...selected};
+            update(values);
 
-            Object.keys(selected).forEach(key => {
-                if (params.has(key)) {
-                    newSelected[key] = params.get(key).split(',').reduce((set, id) => {
-                        set.add(id);
-                        return set;
-                    }, new Set());
-                }
-            });
-
-            return newSelected;
-        })
-    }, []);
-
-    useEffect(() => {
-        const url = new URL(window.location.href);
-
-        Object.keys(selected).forEach(key => {
-            if (selected[key].size === 0) {
-                setParams(prev => {
-                    prev.delete(key);
-                    return prev;
-                });
+            if (values.size === 0) {
+                nextParams.delete(prop);
             } else {
-                setParams({monsters:Array.from(selected[key]).join(',') })
+                nextParams.set(prop, Array.from(values).join(','));
+            }
+
+            return nextParams;
+        });
+    }, [setParams]);
+
+    const toggleOption = useCallback((prop: MultiSelectProp, value: string) => {
+        updateSelectedOptions(prop, (values) => {
+            if (values.has(value)) {
+                values.delete(value);
+            } else {
+                values.add(value);
             }
         });
+    }, [updateSelectedOptions]);
 
-        // Updates URL without reloading the page or cluttering
-    }, [selected]);
+    const clearOptions = useCallback((prop: MultiSelectProp) => {
+        updateSelectedOptions(prop, (values) => values.clear());
+    }, [updateSelectedOptions]);
 
     return (
         <Drawer modal={false} open={isExpanded}>
-            <Drawer.Trigger asChild >
+            <Drawer.Trigger asChild>
                 <IconButton
                     className="absolute top-4 right-4 z-1000"
                     onClick={() => setExpanded(!isExpanded)}
                     icon={<ArrowLeftFromLine />}
                     color="primary"
-                    variant="solid"
-                    aria-label="Like"
+                    variant="outline"
+                    aria-label="Open filters"
                 />
             </Drawer.Trigger>
-            <Drawer.Content closeOnOverlayClick={false} className="bg-white">
+            <Drawer.Content closeOnOverlayClick={false} className="border border-border bg-base-100 text-base-content">
                 <Drawer.Header className="flex justify-end w-full">
                     <IconButton
                         onClick={() => setExpanded(!isExpanded)}
                         icon={<ArrowRightFromLine />}
                         color="primary"
-                        aria-label="Like"
+                        variant="outline"
+                        aria-label="Close filters"
                     />
                 </Drawer.Header>
                 <Drawer.Body>
                     <SearchableMultiSelect
                         label="monsters"
-                        options={MONSTERS_DATA.map(mob => ({
-                            label: mobName(mob),
-                            value: mob.id
+                        options={MONSTERS_DATA.map((mob) => ({
+                            label: `${mob.name} (lv. ${mob.level})`,
+                            value: String(mob.id),
                         }))}
                         selected={selected.monsters}
-                        onToggle={(v) => toggleOption('monsters', v)}
+                        onToggle={(value) => toggleOption('monsters', value)}
+                        onClear={() => clearOptions('monsters')}
                     />
                 </Drawer.Body>
                 <Drawer.Footer>
@@ -106,48 +102,38 @@ export function Sidebar() {
                 </Drawer.Footer>
             </Drawer.Content>
         </Drawer>
-    )
-}
-
-function mobName(mob: { name: string; level: number }) {
-    return `${mob.name} (lv. ${mob.level})`;
+    );
 }
 
 export function SearchableMultiSelect({
     label,
     onToggle,
+    onClear,
     options,
-    selected
-                                      }) {
-    const MAX_VISIBLE = 2;
+    selected,
+}: SearchableMultiSelectProps) {
+    const maxVisible = 2;
     const [search, setSearch] = useState('');
 
-    const filteredOptions = options.filter(({label, value}) =>
-        label.toLowerCase().includes(search.toLowerCase())
+    const filteredOptions = options.filter((option) =>
+        option.label.toLowerCase().includes(search.toLowerCase()),
     );
-
-    const toggleOption = (option: string) => {
-        setSelected((prev) =>
-            prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option]
-        );
-    };
-
-    const selectedArr = Array.from(selected);
-
-    const visibleItems = selectedArr.slice(0, MAX_VISIBLE);
-    const remainingCount = selectedArr.length - MAX_VISIBLE;
+    const selectedValues = Array.from(selected);
+    const selectedLabels = new Map(options.map((option) => [option.value, option.label]));
+    const visibleItems = selectedValues.slice(0, maxVisible);
+    const remainingCount = selectedValues.length - maxVisible;
 
     return (
         <Popover>
             <Popover.Trigger asChild>
                 <Button variant="outline" className="w-72 justify-start flex-wrap gap-1 h-auto min-h-10">
-                    {selectedArr.length === 0 ? (
-                        <span className="text-gray-500">Search {label}...</span>
+                    {selectedValues.length === 0 ? (
+                        <span className="text-base-500">Search {label}...</span>
                     ) : (
                         <>
-                            {visibleItems.map((item) => (
-                                <Badge key={item} variant="secondary">
-                                    {mobName(monstersById[item])}
+                            {visibleItems.map((value) => (
+                                <Badge key={value} variant="secondary">
+                                    {selectedLabels.get(value) ?? value}
                                 </Badge>
                             ))}
                             {remainingCount > 0 && (
@@ -161,19 +147,30 @@ export function SearchableMultiSelect({
             </Popover.Trigger>
 
             <Popover.Content className="w-72 p-2 space-y-2">
-                <Input
-                    placeholder={`Search ${label}...`}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
+                <div className="flex items-center gap-2">
+                    <Input
+                        placeholder={`Search ${label}...`}
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                    {selectedValues.length > 0 && (
+                        <button
+                            type="button"
+                            className="shrink-0 text-sm text-primary hover:underline"
+                            onClick={onClear}
+                        >
+                            Clear
+                        </button>
+                    )}
+                </div>
                 <div className="max-h-48 overflow-y-auto space-y-1">
-                    {filteredOptions.map(({label, value}) => (
-                        <label key={value} className="flex items-center gap-2 p-1.5 rounded cursor-pointer hover:bg-gray-100">
+                    {filteredOptions.map(({ label: optionLabel, value }) => (
+                        <label key={value} className="flex items-center gap-2 rounded p-1.5 cursor-pointer hover:bg-base-200">
                             <Checkbox
-                                checked={selectedArr.includes(value)}
+                                checked={selected.has(value)}
                                 onCheckedChange={() => onToggle(value)}
                             />
-                            <span className="text-sm">{label}</span>
+                            <span className="text-sm">{optionLabel}</span>
                         </label>
                     ))}
                 </div>

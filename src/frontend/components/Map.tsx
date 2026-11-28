@@ -253,9 +253,55 @@ export const Map = () => {
                     />
                 ))
             }
-            <MapSelectionController locations={LOCATION_DATA} selectedTerritories={selectedTerritories} setSelectedTerritories={setSelectedTerritories} setViewMode={setViewMode}/>
+            <MapSelectionController
+                locations={LOCATION_DATA}
+                selectedTerritories={selectedTerritories}
+                setSelectedTerritories={setSelectedTerritories}
+                viewMode={viewMode}
+                setViewMode={setViewMode}
+            />
+            <MapViewControl viewMode={viewMode} onViewModeChange={setViewMode} />
         </MapContainer>
     )
+}
+
+function MapViewControl({
+    viewMode,
+    onViewModeChange,
+}: {
+    viewMode: 'map' | 'satellite';
+    onViewModeChange: (viewMode: 'map' | 'satellite') => void;
+}) {
+    const map = useMap();
+
+    useEffect(() => {
+        const control = L.control({ position: 'bottomleft' });
+
+        control.onAdd = () => {
+            const container = L.DomUtil.create('div', 'leaflet-bar map-view-control');
+            L.DomEvent.disableClickPropagation(container);
+            L.DomEvent.disableScrollPropagation(container);
+
+            (['map', 'satellite'] as const).forEach((mode) => {
+                const button = L.DomUtil.create('button', 'map-view-control__button', container);
+                const isActive = mode === viewMode;
+
+                button.type = 'button';
+                button.textContent = mode === 'map' ? 'Map' : 'Satellite';
+                button.setAttribute('aria-pressed', String(isActive));
+                button.setAttribute('aria-label', `Show ${mode} view`);
+                button.classList.toggle('map-view-control__button--active', isActive);
+                L.DomEvent.on(button, 'click', () => onViewModeChange(mode));
+            });
+
+            return container;
+        };
+
+        control.addTo(map);
+        return () => control.remove();
+    }, [map, onViewModeChange, viewMode]);
+
+    return null;
 }
 
 const TerritoryPolygon = React.memo(function TerritoryPolygon({ loc, isSelected, onSelect }) {
@@ -295,14 +341,15 @@ const TerritoryPolygon = React.memo(function TerritoryPolygon({ loc, isSelected,
     );
 });
 
-function MapSelectionController({ locations, selectedTerritories, setSelectedTerritories, setViewMode }) {
+function MapSelectionController({ locations, selectedTerritories, setSelectedTerritories, viewMode, setViewMode }) {
     const map = useMap();
-    const hasInitialZoomed = useRef(false);
-    const [params] = useSearchParams();
+    const hasInitialized = useRef(false);
+    const [isInitialized, setIsInitialized] = useState(false);
+    const [params, setSearchParams] = useSearchParams();
 
     // 1. Read URL on initial load & auto-zoom
     useEffect(() => {
-        if (hasInitialZoomed.current || !locations.length) return;
+        if (hasInitialized.current) return;
 
         const selectedParam = params.get('selected');
         const viewModeParam = params.get('viewMode');
@@ -328,28 +375,34 @@ function MapSelectionController({ locations, selectedTerritories, setSelectedTer
             }
         }
 
-        if (viewModeParam && ['map', 'satellite'].some(it => it === viewModeParam)) {
-            setViewMode(viewModeParam)
-        }
+        setViewMode(viewModeParam === 'satellite' ? 'satellite' : 'map');
 
-        hasInitialZoomed.current = true;
-    }, [locations, map, setSelectedTerritories]);
+        hasInitialized.current = true;
+        setIsInitialized(true);
+    }, [locations, map, params, setSelectedTerritories, setViewMode]);
 
-    // 2. Keep URL updated silently whenever selection changes
+    // 2. Keep selection and the selected view mode in the URL without adding history entries.
     useEffect(() => {
-        if (!hasInitialZoomed.current) return;
+        if (!isInitialized) return;
 
-        const url = new URL(window.location.href);
+        setSearchParams((currentParams) => {
+            const nextParams = new URLSearchParams(currentParams);
 
-        if (selectedTerritories.size > 0) {
-            url.searchParams.set('selected', Array.from(selectedTerritories).join(','));
-        } else {
-            url.searchParams.delete('selected');
-        }
+            if (selectedTerritories.size > 0) {
+                nextParams.set('selected', Array.from(selectedTerritories).join(','));
+            } else {
+                nextParams.delete('selected');
+            }
 
-        // Updates URL without reloading the page or cluttering browser history
-        window.history.replaceState({}, '', url);
-    }, [selectedTerritories]);
+            if (viewMode === 'satellite') {
+                nextParams.set('viewMode', viewMode);
+            } else {
+                nextParams.delete('viewMode');
+            }
+
+            return nextParams;
+        }, { replace: true });
+    }, [isInitialized, selectedTerritories, setSearchParams, viewMode]);
 
     return null;
 }

@@ -7,6 +7,9 @@ export interface MonsterDatum {
     level: number;
     xp: number;
     hp: number;
+    nameSearchKey: string;
+    titleSearchKey: string;
+
 }
 
 const constructMonstersData: () => MonsterDatum[] = () => {
@@ -16,7 +19,14 @@ const constructMonstersData: () => MonsterDatum[] = () => {
         level: mob['level'],
         xp: mob['xp_reward'],
         hp: mob['hp'],
+        nameSearchKey: mob['name_search_key'],
+        titleSearchKey: mob['title_search_key']
     }))
 }
 
 export const MONSTERS_DATA: MonsterDatum[] = constructMonstersData();
+
+export const MONSTERS_DATA_DICTIONARY: Record<string, MonsterDatum> = MONSTERS_DATA.reduce((dict, curr) => {
+    dict[curr.id] = curr;
+    return dict;
+}, {});

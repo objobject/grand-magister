@@ -1,6 +1,6 @@
-import {locationsByMonsterId, monstersById} from "../../generated/indexes";
+import {locationsByMonsterId} from "../../generated/indexes";
 import { npcRespawnData } from '../../generated/respawn';
-import { type MonsterDatum } from './monstersData';
+import { type MonsterDatum, MONSTERS_DATA_DICTIONARY } from './monstersData';
 
 type MonsterWithSpawnData = MonsterDatum & {
     spawnCount: number;
@@ -30,10 +30,10 @@ function constructLocationData(): Location[] {
             .map(location => {
                 const territoryPoints = parseTerritoryPolygon(location['territory_points_json']);
                 const totalArea = calculatePolygonArea(territoryPoints);
-                const mob = monstersById[location['monster_id']];
+                const mob = MONSTERS_DATA_DICTIONARY[location['monster_id']];
                 const spawnTime: [number, number] | null = (function() {
-                    const key = mob['name_search_key'].replaceAll(' ', '_');
-                    const altKey = `${mob['title_search_key']} ${key}`.replaceAll(' ', '_');
+                    const key = mob.nameSearchKey.replaceAll(' ', '_');
+                    const altKey = `${mob.titleSearchKey} ${key}`.replaceAll(' ', '_');
                     const npc = (npcRespawnData[key] || npcRespawnData[altKey]);
 
                     if (!npc || npc['respawn'] === 'no') {
@@ -52,11 +52,11 @@ function constructLocationData(): Location[] {
                     territoryPoints,
                     totalArea,
                     monster: {
-                        id: mob['monster_id'],
-                        name: mob['name'],
-                        level: mob['level'],
-                        xp: mob['xp_reward'],
-                        hp: mob['hp'],
+                        id: mob.id,
+                        name: mob.name,
+                        level: mob.level,
+                        xp: mob.xp,
+                        hp: mob.hp,
                         spawnCount: location['count'],
                         spawnTime,
                     }

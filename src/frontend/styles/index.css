@@ -3,6 +3,17 @@
 
 @variant dark (&:is(.dark *));
 
+html,
+body,
+#root {
+    min-height: 100%;
+}
+
 #root {
     height: 100vh;
+}
+
+body {
+    background: var(--color-base-50);
+    color: var(--color-base-content);
 }

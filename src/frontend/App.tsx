@@ -1,13 +1,16 @@
 import {Map} from './components/Map';
-import { Sidebar } from './components/Sidebar';
-import { Root, Main, Panel } from '@atlaskit/navigation-system/layout';
-import './styles/App.css'
-import {LOCATION_DATA} from "./data/locationData";
+import {Sidebar} from './components/Sidebar';
+import {TopNavigation} from './components/TopNavigation';
+import './styles/App.css';
+
 export default function App() {
     return (
-        <main className="main-content">
-            <Map/>
-            <Sidebar/>
-        </main>
-    )
+        <div className="app-shell">
+            <TopNavigation/>
+            <main id="map" className="main-content">
+                <Map/>
+                <Sidebar/>
+            </main>
+        </div>
+    );
 }
